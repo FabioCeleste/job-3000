@@ -1,0 +1,56 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum PostStatus {
+  AWAITING_ANALYSIS
+  APPROVED
+  REJECTED
+}
+
+enum JobType {
+  EMAIL
+  LINK
+  PHONE
+}
+
+enum JobStage {
+  DRAFT
+  SENT
+  INTERVIEW_SCHEDULED
+  APPROVED
+}
+
+model Post {
+  id             Int      @id @default(autoincrement())
+  author         String
+  createdAt      DateTime @default(now())
+  content        String
+  status         PostStatus @default(AWAITING_ANALYSIS)
+  decisionReason String? 
+  postId         String
+  postUrl        String
+
+  jobs           Job[]
+}
+
+model Job {
+  id       Int      @id @default(autoincrement())
+  postId   Int
+  type     JobType
+  stage    JobStage @default(DRAFT)
+  email    String?
+  link     String?
+  number   String?
+
+  post Post @relation(fields: [postId], references: [id])
+}
